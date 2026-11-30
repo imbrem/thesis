@@ -2248,12 +2248,44 @@ Thus the interpretation of this presentation fails to reflect equality even
 at the singleton unit interface.
 
 For the unary-$\eta$ presentation, adding \eqref{eqn:cfg-entry-let} at every finite
-arity, with exact typing and constructor-valued branches in $r$ and $T$, is a
-sound repair in this model class. The categorical proof uses CFG $\eta$ with
-each branch argument bound once, and the pure projection that forgets the
-extra capture $y$ compares iteration of the weakened and original tables.
-This repairs reflection for the displayed witness. Completeness of the
-extended calculus requires a separate argument.
+arity, with exact typing and constructor-valued branches in $r$ and $T$, gives
+the sound \texttt{WithEntryLet} extension and equates the displayed pair.
+The categorical proof uses CFG $\eta$ with each branch argument bound once,
+and the pure projection that forgets the extra capture $y$ compares iteration
+of the weakened and original tables.
+
+Product destructuring gives a second witness. Use the same primitive, now
+with an empty input context. Let $q=(\ms{tick}\;(),())$ and let
+\begin{equation*}
+  T=(\wbranch{\ell_0}{u}{\brb{\ell_1}{(u,())}},\;
+     \wbranch{\ell_1}{p}{\brb{\kappa}{()}}),
+\end{equation*}
+where $\ell_0$ and the sole exit $\kappa$ carry $\mb{1}$ and $\ell_1$
+carries $\mb{1}\otimes\mb{1}$. The written CFG $\eta$ rule derives
+\begin{equation}
+  \lbeq{\cdot}
+    {\where{(\letstmt{(x,y)}{q}{\brb{\ell_0}{x}})}{T}}
+    {(\letstmt{(x,y)}{q}{(\where{\brb{\ell_0}{x}}{T^{\uparrow x,y}})})}
+    {(\lhyp{\kappa}{\mb{1}})}
+  \label{eqn:cfg-entry-let-product}
+\end{equation}
+by the same substitution calculation as \eqref{eqn:cfg-entry-let}, with the
+table weakened past both pattern variables. All branch arguments are
+constructor values. The two regions remain inequivalent in
+\texttt{WithEntryLet}.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean\#L101-L111}{Product destructuring separation}.
+}
+
+The opt-in \texttt{WithBoundEntryEta} extension binds each entry branch
+argument once before substituting the re-entry continuations. It derives
+\eqref{eqn:cfg-entry-let-product} and is sound in the stated model class, so
+that equation is valid in every such model.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean\#L60-L69}{Product sequencing derivation}
+  and \href{https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Thms.lean\#L74-L96}{categorical soundness}.
+}
+General reflection for the once-bound extension remains open. A syntactic
+model proof would have to establish a coherent free model whose denotation
+reflects equality at every typed input context and ordered exit interface.
 
 One particularly important application of the $\eta$-rule for control-flow graphs is in validating
 the rewrite
