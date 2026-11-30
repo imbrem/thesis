@@ -98,6 +98,106 @@ LambdaIter manuscript governing this theorem. [arXiv v2](https://arxiv.org/abs/2
   conservativity compares two endpoints in the image of the translation.
   [Nonrepresentability #3152](https://github.com/hiloopai/silmaril-lean/pull/3152)
 
+### Entry-let sequencing for regions
+
+The written region judgment in the equational-theory section has CFG eta at
+arbitrary finite arity, as used by the Regions completeness theorem. An
+explicit derivation now shows where label substitution weakens the block
+table under the moved entry let. The legacy `debruijn-ssa` artifact also has
+arbitrary-arity re-entry substitution in `Region.Eqv.cfg_eq_ucfg`. Standard
+Silmaril `Paper.Eqv` is a selected exact region presentation with unary
+literal CFG eta, unary codiagonal and structural uniformity, and
+constructor-value guards on substitution. The obstruction concerns this
+selected presentation. The written full region relation and the legacy
+quotient both admit the entry-let derivation. The loop-free Expressions theorem
+and the directed substructural refinement theorem have different judgments.
+[Standard relation](https://github.com/hiloopai/silmaril-lean/blob/73957f930c001ac0b4d74abb8e5d6a00e947249c/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/Defs.lean#L29) · [Legacy re-entry equation](https://github.com/imbrem/debruijn-ssa/blob/316bd9a6511d165b5d1d0042956a72e0f5547091/DeBruijnSSA/BinSyntax/Rewrite/Region/LSubst.lean#L682)
+
+- Merged #4035 proves `flatRequest_ne_moved` and
+  `flatRequest_arrow_ne_moved` for the two-transfer unit witness. Merged
+  #4049 proves `flatRequest_denoteArrow_eq` and `denoteArrow_not_injective`
+  for those same singleton classes. The model hypotheses are a strong
+  Elgot Freyd functor between distributive categories with finite
+  coproducts, a central unit, an equality-induced shared tensor comparison,
+  exact type and instruction interpretations, and `RegionTypingCoherent`.
+  The paper's categorical interpretation uses the wide pure subcategory
+  with shared tensor. The mechanized claim uses its explicitly stated
+  hypotheses. The separate one-transfer readback fixture from #3989 is
+  outside the separation result. The public theorem
+  `flatRequest_valid_and_arrow_ne_moved` packages validity over the locally
+  small models and inequality in standard `Paper.TypeCategory`.
+  [Non-derivability](https://github.com/hiloopai/silmaril-lean/blob/73957f930c001ac0b4d74abb8e5d6a00e947249c/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Thms.lean#L46) · [Categorical reflection boundary](https://github.com/hiloopai/silmaril-lean/blob/96bd094b4bb229ef2e0fa076b0bfa55dbce27c25/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Categorical/Thms.lean#L37) · [Public counterexample](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Categorical/Validity/Thms.lean#L14-L21)
+- `denoteRegion_cfgEntryLet` proves soundness for arbitrary exactly typed
+  tables. The opt-in `Paper.WithEntryLet` API merged in #4066
+  uses the constructor-branch instance as its typed seed and closes it
+  under contexts. The extension equates the witness. The structural
+  uniformity proof for commuting squares in the extended quotient remains
+  a term-model obligation.
+  [Soundness at arbitrary arity](https://github.com/hiloopai/silmaril-lean/blob/96bd094b4bb229ef2e0fa076b0bfa55dbce27c25/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Dispatcher/Sequencing/EntryLet/Thms.lean#L36) · [Opt-in witness equality](https://github.com/hiloopai/silmaril-lean/blob/882c892e7e47db328ac917ce67ae8b9dfda36c1a/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithEntryLet/Example/Thms.lean#L27) · [Merged #4066](https://github.com/hiloopai/silmaril-lean/pull/4066)
+- `WithEntryLet` still fails categorical reflection. The product witness
+  destructures `(tick (), ())` at the entry of a two-label CFG whose local
+  transfers carry `Unit` and then `Unit × Unit`. The input context is empty,
+  the sole exit carries `Unit`, and all branch arguments are constructor
+  values. `DestructureFixture.move_ne` separates the original region from
+  the one with destructuring moved outside the CFG. `entryLet₂` derives
+  that same equation in `WithBoundEntryEta` at arbitrary arity under exact
+  typing. Its soundness makes the pair universally equal in the stated
+  model class. `DestructureFixture.strict` also separates the original
+  from its once-bound re-entry form in `WithEntryLet` while equating them
+  in `WithBoundEntryEta`. The written rules derive product sequencing by
+  lifting label substitution past both product binders.
+  [Typed fixture](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Destructure/Defs.lean#L15-L36) · [Product sequencing](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean#L60-L69) · [Separation theorems](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean#L99-L111)
+- The once-bound CFG eta seed is sound for arbitrary exactly typed entries
+  and tables, and its contextual closure includes unary `WithEntryLet`.
+  General reflection for the once-bound extension remains open. A
+  term-model proof requires a coherent free model and reflection at all
+  typed input contexts and ordered exit interfaces.
+  [Inclusion](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean#L27-L31) · [Once-bound soundness](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Thms.lean#L74-L96) · [Reflection scope](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/docs/projects/ssa-categorical-reflection.md)
+
+### Constructor-known Bit operand
+
+The printed Regions rules derive the exact witness via region case binding,
+`let1-op`, `let1-case`, the selected region case beta rule, and two pure
+region let beta steps. This route uses the correctly printed region
+substitution `[a/x]r`. It works independently of the reversed substitution
+in the printed expression beta figure and the omitted primitive congruence.
+The expression case rules already select the branch as a let, and the
+artifact's `Term.InS.let1_beta` performs the corresponding substitution.
+The region derivation also works with both exits packed, since the reply
+continuations stay fixed throughout. [Pinned term rules](https://github.com/imbrem/debruijn-ssa/blob/316bd9a6511d165b5d1d0042956a72e0f5547091/DeBruijnSSA/BinSyntax/Rewrite/Term/Setoid.lean#L217)
+
+- #4812 proves `packed_ne` in default `Paper.Eqv` for both primitive labels
+  and both known tags of `Bit = 1 + 1`. The `ask` primitive has type
+  `Bit → Bit + Bit`. The singleton input has type `1`; the primitive
+  operand is closed. Both cases pass the actual reply payload to its
+  ordered exit, then Lean's `packExits` uses `inl p` and `inr (inl p)`
+  to tag the payload `p` in the single exit type `Bit + (Bit + 0)`. The
+  separating observation preserves default equations and inspects the
+  primitive operand before supplying a reply. This is a mismatch between
+  default `Paper.Eqv` and the full printed region equations.
+  [Exact separation](https://github.com/hiloopai/silmaril-lean/blob/1d214b1b8a075d7ff492a9a6f608f8fac4d77a3c/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithCaseBind/BitQuery/RequestTree/Readback/Decision/Obstruction/Thms.lean#L17)
+- In merged #4836, `default_denote_not_faithful` uses the
+  same pair at label `false` and tag `false`. The categorical witness and
+  `closed_packed_eq` apply to both choices of each. The model functor and
+  contextual lifting theorem use a strong Elgot Freyd functor between
+  distributive categories with finite coproducts, exact type and fixed
+  instruction interpretations, `RegionTypingCoherent`, a central unit, and
+  an equality-induced shared tensor comparison. The direct common
+  denotation witnesses exist before adding the last three assumptions.
+  The focused `WithCaseOperandBeta.Step.reduce` seed compares the two
+  operands under the same opcode and typed reply continuations. It repairs
+  this witness in the opt-in quotient. Faithfulness of the extended
+  quotient is a separate obligation.
+  [Categorical proof and focused repair](https://github.com/hiloopai/silmaril-lean/blob/432e09c5ee11cc2371150ec94a3183766a6e5ecb/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithCaseBind/BitQuery/RequestTree/Readback/Decision/WithCaseOperandBeta/Thms.lean#L90)
+- #4805 instead separates sequencing of a computed primitive operand in
+  `WithTripling`. #4812's Bit separation persists after adding just the
+  returned-call sequencing seed to default Paper. CALCO 2019 Remark 15
+  concerns total Conway iteration terms and the commutative identities.
+  Its equational completeness comparison is between semantic classes of
+  iteration models. The judgment here is equality of typed SSA regions
+  with interpreted primitives.
+  [Computed-call result #4805](https://github.com/hiloopai/silmaril-lean/pull/4805) · [CALCO article](https://doi.org/10.4230/LIPIcs.CALCO.2019.13) · [Remark 15 formalization](https://github.com/hiloopai/silmaril-lean/pull/2644)
+
 ### Typos/Spelling Errors
 
 | Line | Issue | Fix |
