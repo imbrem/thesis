@@ -43,8 +43,10 @@ and the directed substructural refinement theorem have different judgments.
   The paper's categorical interpretation uses the wide pure subcategory
   with shared tensor. The mechanized claim uses its explicitly stated
   hypotheses. The separate one-transfer readback fixture from #3989 is
-  outside the separation result.
-  [Non-derivability](https://github.com/hiloopai/silmaril-lean/blob/73957f930c001ac0b4d74abb8e5d6a00e947249c/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Thms.lean#L46) · [Categorical reflection boundary](https://github.com/hiloopai/silmaril-lean/blob/96bd094b4bb229ef2e0fa076b0bfa55dbce27c25/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Categorical/Thms.lean#L37)
+  outside the separation result. The public theorem
+  `flatRequest_valid_and_arrow_ne_moved` packages validity over the locally
+  small models and inequality in standard `Paper.TypeCategory`.
+  [Non-derivability](https://github.com/hiloopai/silmaril-lean/blob/73957f930c001ac0b4d74abb8e5d6a00e947249c/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Thms.lean#L46) · [Categorical reflection boundary](https://github.com/hiloopai/silmaril-lean/blob/96bd094b4bb229ef2e0fa076b0bfa55dbce27c25/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Categorical/Thms.lean#L37) · [Public counterexample](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Categorical/Validity/Thms.lean#L14-L21)
 - `denoteRegion_cfgEntryLet` proves soundness for arbitrary exactly typed
   tables. The opt-in `Paper.WithEntryLet` API merged in #4066
   uses the constructor-branch instance as its typed seed and closes it
@@ -52,6 +54,25 @@ and the directed substructural refinement theorem have different judgments.
   uniformity proof for commuting squares in the extended quotient remains
   a term-model obligation.
   [Soundness at arbitrary arity](https://github.com/hiloopai/silmaril-lean/blob/96bd094b4bb229ef2e0fa076b0bfa55dbce27c25/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Dispatcher/Sequencing/EntryLet/Thms.lean#L36) · [Opt-in witness equality](https://github.com/hiloopai/silmaril-lean/blob/882c892e7e47db328ac917ce67ae8b9dfda36c1a/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithEntryLet/Example/Thms.lean#L27) · [Merged #4066](https://github.com/hiloopai/silmaril-lean/pull/4066)
+- `WithEntryLet` still fails categorical reflection. The product witness
+  destructures `(tick (), ())` at the entry of a two-label CFG whose local
+  transfers carry `Unit` and then `Unit × Unit`. The input context is empty,
+  the sole exit carries `Unit`, and all branch arguments are constructor
+  values. `DestructureFixture.move_ne` separates the original region from
+  the one with destructuring moved outside the CFG. `entryLet₂` derives
+  that same equation in `WithBoundEntryEta` at arbitrary arity under exact
+  typing. Its soundness makes the pair universally equal in the stated
+  model class. `DestructureFixture.strict` also separates the original
+  from its once-bound re-entry form in `WithEntryLet` while equating them
+  in `WithBoundEntryEta`. The written rules derive product sequencing by
+  lifting label substitution past both product binders.
+  [Typed fixture](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Destructure/Defs.lean#L15-L36) · [Product sequencing](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean#L60-L69) · [Separation theorems](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean#L99-L111)
+- The once-bound CFG eta seed is sound for arbitrary exactly typed entries
+  and tables, and its contextual closure includes unary `WithEntryLet`.
+  General reflection for the once-bound extension remains open. A
+  term-model proof requires a coherent free model and reflection at all
+  typed input contexts and ordered exit interfaces.
+  [Inclusion](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean#L27-L31) · [Once-bound soundness](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Thms.lean#L74-L96) · [Reflection scope](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/docs/projects/ssa-categorical-reflection.md)
 
 ### Constructor-known Bit operand
 
