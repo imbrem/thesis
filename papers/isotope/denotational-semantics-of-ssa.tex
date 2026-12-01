@@ -2299,9 +2299,10 @@ that equation is valid in every such model.\footnote{
   \href{https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean\#L60-L69}{Product sequencing derivation}
   and \href{https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Thms.lean\#L74-L96}{categorical soundness}.
 }
-General reflection for the once-bound extension remains open. A syntactic
-model proof would have to establish a coherent free model whose denotation
-reflects equality at every typed input context and ordered exit interface.
+General reflection for \texttt{WithBoundEntryEta} on its own remains open.
+Its once-bound CFG $\eta$ seed is one of the seeds of the larger opt-in
+free-code presentation described after Theorem~\ref{thm:complete-reg}.
+Reflection is checked for that presentation only.
 
 One particularly important application of the $\eta$-rule for control-flow graphs is in validating
 the rewrite
@@ -4702,6 +4703,91 @@ since the case for \ms{where}-statements is particularly complex. With a little 
 \begin{proof}
   See Appendix~\ref{proof:complete-reg}
 \end{proof}
+
+\begin{sloppypar}
+\paragraph{The checked free-code presentation.}
+Theorem~\ref{thm:complete-reg} is stated for the written region rules.
+Silmaril checks a region completeness theorem for a different, opt-in exact
+relation, \texttt{FreeCode.Eqv}. Its types are the free codes
+$\texttt{Ty}\;\kappa$, generated from base sorts in $\kappa$ by $\otimes$,
+$\mb{1}$, $+$ and $\mb{0}$. No comparison between \texttt{FreeCode.Eqv} and
+the written relation is checked.
+\texttt{FreeCode.Eqv} is the closure
+\texttt{WithCaseBind.WithBinaryLetReturn.Eqv} at purity annotation
+\texttt{false}, with every primitive treated as effectful. It is the least
+relation that contains the default \texttt{Paper.Eqv} derivations and a fixed
+seed family, and that is closed under the contextual rules and under
+uniformity of iteration along state maps with an instruction-free return
+representative. The checked seed definitions are authoritative.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Defs.lean\#L38-L46}{Free-code relation},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/WithPairReturns/WithBinaryLetBind/WithSumSequencing/WithCaseBind/WithBinaryLetReturn/Defs.lean\#L28-L44}{seed presentation}
+  and \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/Extension/Singleton/Uniformity/Defs.lean\#L38-L51}{least closure}.
+}
+Beyond \texttt{Paper.Eqv}, the seeds are
+\begin{itemize}
+  \item the administrative-return seeds \texttt{WithAdministrativeReturns.Step};
+  \item guarded table packing, \texttt{WithGuardedTablePacking.Pack};
+  \item uniformity along phase folds, \texttt{WithPhaseUniformity.PhaseUniform};
+  \item once-bound CFG $\eta$, \texttt{Paper.WithBoundEntryEta.Step};
+  \item \texttt{WithInstructionFreeDestructure.\allowbreak DestructureReturn},
+    for instruction-free product-destructuring returns;
+  \item left-to-right pair returns, \texttt{Paper.WithPairReturns.Step};
+  \item region binary-let binding, \texttt{BinaryLetBind.Step};
+  \item sequencing of computed \texttt{inl}, \texttt{inr} and \texttt{abort}
+    returns, \texttt{WithSumSequencing.Step};
+  \item the case-bind conversion, \texttt{Paper.WithCaseBind.Step};
+  \item binary-let return fusion, \texttt{WithBinaryLetReturn.Step}.
+\end{itemize}
+Let \texttt{Valid} be the unchanged predicate
+\texttt{WithGuardedTablePacking.Valid}. For two typing derivations at the same
+input context and ordered exit list, it asserts equal denotations of those
+derivations in every model of a fixed class. The class consists of strong
+Elgot Freyd functors $J : V \to C$ between distributive categories with finite
+coproducts, with objects in \texttt{Type 1} and homs in \texttt{Type}, a
+central unit, an equality-induced shared tensor comparison, and region-typing
+coherence.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/Reflection/Defs.lean\#L29-L44}{Model class}.
+}
+For free codes with $\kappa:\texttt{Type}$ or $\kappa:\texttt{Type 1}$ and
+a primitive signature in \texttt{Type}, \texttt{FreeCode.eqv\_iff\_valid}
+and $\texttt{FreeCode.eqv\_iff\_valid}_1$ give, with no further premise,
+\begin{equation*}
+  \texttt{FreeCode.Eqv}\;\Gamma\;r\;s\;\ms{L}
+  \iff \texttt{Valid}\;h_r\;h_s
+\end{equation*}
+for every capture context $\Gamma$, ordered exit list $\ms{L}$ and pair of
+exact typings $h_r : \haslb{\Gamma}{r}{\ms{L}}$ and
+$h_s : \haslb{\Gamma}{s}{\ms{L}}$, including regions with arbitrarily
+nested \ms{where}-blocks. On the quotient \texttt{FreeCode.Class} of exactly
+typed regions, \texttt{ofRegion\_eq\_iff\_valid} and
+$\texttt{ofRegion\_eq\_iff\_valid}_1$ state the same equivalence. Soundness,
+\texttt{FreeCode.sound}, holds at every universe. Over free codes,
+\texttt{RegionTypingCoherent.\allowbreak freeCodes} shows that each model of the
+class gives one denotation to all typings of a region.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Thms.lean\#L31-L90}{Completeness, soundness and migration}
+  and \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Coherence/FreeCodes/Thms.lean\#L25-L38}{typing coherence over free codes}.
+}
+
+\texttt{FreeCode.eqv\_of\_paper} includes every \texttt{Paper.Eqv}
+derivation. The inclusion is strict. \texttt{FreeCode.\allowbreak Example.\allowbreak paper\_incomplete}
+uses the two-transfer witness for \eqref{eqn:cfg-entry-let} in the unary CFG
+$\eta$ presentation. Its two regions have equal free-code classes, and
+\texttt{Paper.Eqv} separates them.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Example/Thms.lean\#L28-L42}{Legacy strictness}.
+}
+The result does not cover the written relation, the unchanged default
+\texttt{Paper.Eqv}, \texttt{WithEntryLet}, \texttt{WithBoundEntryEta} alone,
+or any other named closure. It also does not cover type algebras given by
+arbitrary \texttt{TypeFormers}. These may identify distinct product or
+coproduct codes. For the cardinal codes,
+\texttt{Cardinal.\allowbreak not\_forall\_regionTypingCoherent} gives a model with every
+instance and the shared tensor comparison required by \texttt{Valid} in which
+two typings of one region denote different arrows. There the denotation
+depends on the derivation. \texttt{Valid} excludes such models through its
+coherence premise. No statement is made for those algebras.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Coherence/Cardinal/Thms.lean\#L49-L64}{Cardinal counterexample}.
+}
+\end{sloppypar}
 
 \section{Concrete Models}
 

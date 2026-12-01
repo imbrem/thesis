@@ -149,10 +149,48 @@ and the directed substructural refinement theorem have different judgments.
   [Typed fixture](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/EntryLet/Obstruction/Destructure/Defs.lean#L15-L36) · [Product sequencing](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean#L60-L69) · [Separation theorems](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean#L99-L111)
 - The once-bound CFG eta seed is sound for arbitrary exactly typed entries
   and tables, and its contextual closure includes unary `WithEntryLet`.
-  General reflection for the once-bound extension remains open. A
-  term-model proof requires a coherent free model and reflection at all
-  typed input contexts and ordered exit interfaces.
+  General reflection for `WithBoundEntryEta` on its own remains open. The
+  next item covers a larger presentation that contains its seed.
   [Inclusion](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Comparison/Thms.lean#L27-L31) · [Once-bound soundness](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Thms.lean#L74-L96) · [Reflection scope](https://github.com/hiloopai/silmaril-lean/blob/0bd37c2a1d67e6395089478d9f6d546ee81214b5/docs/projects/ssa-categorical-reflection.md)
+- Silmaril checks region completeness for one opt-in presentation over the
+  free type codes `Ty κ`
+  ([#6747](https://github.com/hiloopai/silmaril-lean/pull/6747),
+  [#6757](https://github.com/hiloopai/silmaril-lean/pull/6757),
+  [#6759](https://github.com/hiloopai/silmaril-lean/pull/6759)). The public relation
+  `FreeCode.Eqv` is `WithCaseBind.WithBinaryLetReturn.Eqv` at purity
+  annotation `false` with every primitive effectful. It is the least relation
+  containing `Paper.Eqv` derivations and the seed family below, closed under
+  the contextual rules and under uniformity along state maps with an
+  instruction-free return representative. The seeds beyond `Paper.Eqv` are
+  `WithAdministrativeReturns.Step`, `WithGuardedTablePacking.Pack`,
+  `WithPhaseUniformity.PhaseUniform`, `Paper.WithBoundEntryEta.Step`,
+  `WithInstructionFreeDestructure.DestructureReturn`,
+  `Paper.WithPairReturns.Step`, `BinaryLetBind.Step`,
+  `WithSumSequencing.Step`, `Paper.WithCaseBind.Step` and
+  `WithBinaryLetReturn.Step`. The checked definitions are authoritative.
+  [Administrative returns](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/Defs.lean#L20-L24) · [Table packing](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/Defs.lean#L24-L36) · [Phase uniformity](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/Defs.lean#L23-L45) · [Once-bound eta](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Defs.lean#L31-L37) · [Uniformity closure](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/Defs.lean#L20-L22) · [Least closure](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/Extension/Singleton/Uniformity/Defs.lean#L38-L51) · [Destructure return](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/Defs.lean#L21-L32) · [Pair returns](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithPairReturns/Defs.lean#L20-L24) · [Binary-let bind](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/WithPairReturns/WithBinaryLetBind/Defs.lean#L6-L26) · [Sum sequencing](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/WithPairReturns/WithBinaryLetBind/WithSumSequencing/Defs.lean#L24-L33) · [Case bind](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithCaseBind/Defs.lean#L19-L24) · [Binary-let return](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/WithPairReturns/WithBinaryLetBind/WithSumSequencing/WithCaseBind/WithBinaryLetReturn/Defs.lean#L28-L44)
+- `FreeCode.eqv_iff_valid` (`κ : Type`) and `FreeCode.eqv_iff_valid₁`
+  (`κ : Type 1`), with primitives in `Type`, state `FreeCode.Eqv Γ r s L ↔
+  Valid hr hs` for every exactly typed pair, including nested CFGs, with no
+  premise. `ofRegion_eq_iff_valid` and `ofRegion_eq_iff_valid₁` restate it on
+  `FreeCode.Class`, and `FreeCode.sound` holds at every universe. `Valid` is
+  the unchanged `WithGuardedTablePacking.Valid`: equality of the denotations
+  of the two given derivations in every locally small, region-typing
+  coherent, central-unit, shared-tensor strong Elgot Freyd model.
+  `RegionTypingCoherent.freeCodes` makes these denotations independent of
+  the derivation over free codes.
+  [Free-code relation](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Defs.lean#L38-L46) · [Completeness](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Thms.lean#L40-L90) · [Model class](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/Reflection/Defs.lean#L29-L44) · [Typing coherence](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Coherence/FreeCodes/Thms.lean#L25-L38)
+- `FreeCode.eqv_of_paper` includes default `Paper.Eqv`, and
+  `FreeCode.Example.paper_incomplete` makes the inclusion strict with the
+  two-transfer `flatRequest`/`movedRequest` witness at `Ty Empty`. The
+  manuscript note after the Regions completeness theorem records this
+  scope. It does not cover the written relation, the unchanged `Paper.Eqv`,
+  `WithEntryLet`, `WithBoundEntryEta` alone or any other named closure. It
+  also does not cover arbitrary `TypeFormers`. For the cardinal codes,
+  `Cardinal.not_forall_regionTypingCoherent` gives a model with the
+  instances of `Valid` in which two typings of one region denote different
+  arrows. `Valid`'s coherence premise excludes it.
+  [Migration](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Thms.lean#L31-L38) · [Legacy strictness](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Example/Thms.lean#L28-L42) · [Cardinal counterexample](https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Coherence/Cardinal/Thms.lean#L49-L64)
 
 ### Constructor-known Bit operand
 
