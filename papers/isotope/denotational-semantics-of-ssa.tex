@@ -373,10 +373,13 @@ This is exactly what we provide in this paper. Concretely, our contributions are
 \item In Section~\ref{ssec:completeness}, we construct syntactic models from quotients by the
   equational theory. For expressions, packing reflects equality at a fixed effect bound, and the
   distributive Freyd expression model gives completeness at the top effect.
-  We also construct the initial model of regions with Elgot iteration.
+  For regions, we construct a syntactic model with Elgot iteration; its initiality for the
+  written rules remains a conjecture, and region completeness is checked in Lean for a repaired
+  relation and a stated model class.
   
-  Theoretically, this leads us to the surprising discovery that SSA is actually a syntactic
-  presentation of distributive Elgot categories, thereby establishing a surprising connection
+  Theoretically, this suggests that SSA is a syntactic
+  presentation of distributive Elgot categories (for the written rules this rests on
+  Conjecture~\ref{thm:written-complete-reg}), thereby establishing a surprising connection
   between compiler IRs and category theory. (In fact, our calculus is also the first syntactic
   presentation of distributive Elgot categories.) 
   
@@ -394,8 +397,9 @@ This is exactly what we provide in this paper. Concretely, our contributions are
   loop transformations are compatible with weak memory. 
 
 \item Finally, we have substantially mechanized our proofs using the Lean 4 proof assistant. We have
-  mechanized proofs of substitution for our type theory, as well as proofs that the syntax forms the
-  initial model, and that the SPARC TSO semantics forms a valid model of SSA. The denotational
+  mechanized proofs of substitution for our type theory, as well as the packing calculations for
+  the syntactic models and region completeness for a repaired relation
+  (Theorem~\ref{thm:complete-reg}), and that the SPARC TSO semantics forms a valid model of SSA. The denotational
   semantics and its proof of the soundness of substitution are done on paper. 
 
 %   \TODO{note this in reviewer response for ``soundness of substitution''}
@@ -2175,8 +2179,8 @@ Elgot Freyd model of that presentation.\footnote{
   \href{https://github.com/hiloopai/silmaril-lean/pull/4836}{categorical equality and opt-in repair}.
 }
 Equation~\eqref{eqn:bit-operand-beta} exhibits the difference between that
-implementation and the full region rules used in
-Theorem~\ref{thm:complete-reg}. A focused opt-in rule for the fixed signature
+implementation and the full written region rules of
+Conjecture~\ref{thm:written-complete-reg}. A focused opt-in rule for the fixed signature
 uses the same equation with $u$ the newest unit variable and with
 constructor-valued branch arguments in both reply continuations. Its
 contextual closure is sound in the stated model class and equates the
@@ -2301,8 +2305,8 @@ that equation is valid in every such model.\footnote{
 }
 General reflection for \texttt{WithBoundEntryEta} on its own remains open.
 Its once-bound CFG $\eta$ seed is one of the seeds of the larger opt-in
-free-code presentation described after Theorem~\ref{thm:complete-reg}.
-Reflection is checked for that presentation only.
+relation $\approx_{\ms{C}}$ of Theorem~\ref{thm:complete-reg}.
+Reflection is checked for that relation only.
 
 One particularly important application of the $\eta$-rule for control-flow graphs is in validating
 the rewrite
@@ -2785,9 +2789,11 @@ control-flow. This means we now have enough equations to derive the flattening o
     \label{eqn:where-fusion-1}
 \end{equation}
 Rather than directly giving derivation trees for such auxilliary rules, it is more convenient to
-give a denotational proof. However, the completeness of our equational theory (proved in
-Section~\ref{ssec:completeness}) means that the semantic equality implies the existence of the
-requisite derivation tree. A proof can be found in Lemma~\ref{lem:where-fusion} in the appendix.
+give a denotational proof. However, completeness of the written equational theory
+(Conjecture~\ref{thm:written-complete-reg} in Section~\ref{ssec:completeness}, which remains
+unproved) would mean that the semantic equality implies the existence of the requisite derivation
+tree; the derivability of these rules is conditional on it. A proof of their soundness can be found
+in Lemma~\ref{lem:where-fusion} in the appendix.
 This is one of the benefits of having a completeness result: it lets us switch freely between
 equational and denotational modes of reasoning. 
 
@@ -4687,43 +4693,57 @@ by a relatively straightforward induction. A much more tedious induction is requ
         {[r]}
         {\ms{L}, \outlb(\pckd{\ms{K}})}
 \end{equation*}
-since the case for \ms{where}-statements is particularly complex. With a little bit more book-keeping (which can be found in the mechanization), we can state the completeness theorem as follows:
-\begin{theorem}[name=Completeness (Regions), restate=completenessregions]
-  With the full region equations, including the arbitrary-arity CFG $\eta$
-  of Figure~\ref{fig:ssa-where-rules}, we have that, for all pure
-  $\ms{eff}(\Gamma) = \bot$,
-  $$
-    \lbeq{\Gamma}{r}{r'}{\ms{L}} 
-    \iff \dnt{\haslb{\Gamma}{r}{\ms{L}}}_{\ms{Th}(\cdot, \cdot)} 
-        = \dnt{\haslb{\Gamma}{r'}{\ms{L}}}_{\ms{Th}(\cdot, \cdot)} 
-  $$
-  In particular, this implies that $\ms{Th}(\cdot, \cdot)$ is the initial \isotopessa{} model.
-  \label{thm:complete-reg}
-\end{theorem}
-\begin{proof}
-  See Appendix~\ref{proof:complete-reg}
-\end{proof}
+since the case for \ms{where}-statements is particularly complex.
+This construction and the appendix argument built on it concern the written
+region rules of Section~\ref{sec:equations} and the \isotopessa{} models of
+Section~\ref{sec:densem}. They are the historical argument for
+Conjecture~\ref{thm:written-complete-reg} below, which remains unproved.
+Theorem~\ref{thm:complete-reg} is stated for a repaired relation and a
+narrower model class, both checked in Lean, and is not proved by this
+construction.
 
 \begin{sloppypar}
-\paragraph{The checked free-code presentation.}
-Theorem~\ref{thm:complete-reg} is stated for the written region rules.
-Silmaril checks a region completeness theorem for a different, opt-in exact
-relation, \texttt{FreeCode.Eqv}. Its types are the free codes
-$\texttt{Ty}\;\kappa$, generated from base sorts in $\kappa$ by $\otimes$,
-$\mb{1}$, $+$ and $\mb{0}$. No comparison between \texttt{FreeCode.Eqv} and
-the written relation is checked.
-\texttt{FreeCode.Eqv} is the closure
-\texttt{WithCaseBind.WithBinaryLetReturn.Eqv} at purity annotation
-\texttt{false}, with every primitive treated as effectful. It is the least
-relation that contains the default \texttt{Paper.Eqv} derivations and a fixed
-seed family, and that is closed under the contextual rules and under
-uniformity of iteration along state maps with an instruction-free return
-representative. The checked seed definitions are authoritative.\footnote{
-  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Defs.lean\#L38-L46}{Free-code relation},
-  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/WithPairReturns/WithBinaryLetBind/WithSumSequencing/WithCaseBind/WithBinaryLetReturn/Defs.lean\#L28-L44}{seed presentation}
-  and \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/Extension/Singleton/Uniformity/Defs.lean\#L38-L51}{least closure}.
+\paragraph{The repaired region relation.}
+Theorem~\ref{thm:complete-reg} uses Silmaril's exact de~Bruijn syntax at
+commit \texttt{65e65e8}. A capture context $\Gamma$ is a list of types with no
+effect annotations. Exits form an ordered list $\ms{L}$ addressed by
+position. $\haslb{\Gamma}{r}{\ms{L}}$ is the exact typing judgement
+\texttt{Region.HasType}. Types are codes $\tau$ with an arbitrary
+\texttt{TypeFormers} instance, which supplies $\otimes$, $\mb{1}$, $+$ and
+$\mb{0}$ but need not be injective. The types of
+Section~\ref{sec:typing} are the free codes $\tau=\texttt{Ty}\;\kappa$.
+Instructions range over a signature $\Phi$.
+Write $\Gamma \vdash r \approx_{\ms{C}} s \rhd \ms{L}$ for
+\texttt{LambdaSSA.Complete.Eqv}. It is the opt-in closure
+\texttt{WithCaseBind.\allowbreak WithBinaryLetReturn.\allowbreak Eqv} at
+purity annotation \texttt{false}, with every instruction treated as
+effectful. It is the least relation $R$ with the following
+properties.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Complete/Defs.lean\#L32-L46}{Complete relation and validity},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/Defs.lean\#L26-L29}{default \texttt{Paper.Eqv}},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/Extension/Defs.lean\#L17-L44}{contextual rules},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/Extension/Singleton/Uniformity/Defs.lean\#L24-L51}{uniformity and least closure}
+  and \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/WithPairReturns/WithBinaryLetBind/WithSumSequencing/WithCaseBind/WithBinaryLetReturn/Defs.lean\#L28-L44}{final seed presentation}.
+  The checked definitions are authoritative.
 }
-Beyond \texttt{Paper.Eqv}, the seeds are
+\begin{enumerate}
+  \item $R$ contains every derivation of the default exact relation
+    \texttt{Paper.Eqv}, and every instance of the seeds listed below whose
+    two sides have exact typings at the same $\Gamma$ and $\ms{L}$.
+  \item $R$ is closed under symmetry and transitivity; congruence for
+    $\ms{let}_1$, $\ms{let}_2$, \ms{case}, and \ms{where}-blocks of every
+    finite arity; label substitution into regions whose branch arguments are
+    values, both pointwise in the substitution and in the region; substitution
+    of branch values for variables; and renaming of labels.
+  \item $R$ is closed under uniformity of iteration along state maps
+    represented by returning a typed instruction-free term. In the guarded
+    single-capture, single-exit category of the presentation, take
+    $f : A \to B + A$, $g : D \to B + D$ and such a state map
+    $h : A \to D$. If every pair of guarded representatives of
+    $f;(B + h)$ and $h;g$ is related by $R$, then so is every pair of
+    guarded representatives of $f^\dagger$ and $h;g^\dagger$.
+\end{enumerate}
+The seeds beyond \texttt{Paper.Eqv} are
 \begin{itemize}
   \item the administrative-return seeds \texttt{WithAdministrativeReturns.Step};
   \item guarded table packing, \texttt{WithGuardedTablePacking.Pack};
@@ -4736,58 +4756,186 @@ Beyond \texttt{Paper.Eqv}, the seeds are
   \item sequencing of computed \texttt{inl}, \texttt{inr} and \texttt{abort}
     returns, \texttt{WithSumSequencing.Step};
   \item the case-bind conversion, \texttt{Paper.WithCaseBind.Step};
-  \item binary-let return fusion, \texttt{WithBinaryLetReturn.Step}.
+  \item binary-let return fusion, \texttt{WithBinaryLetReturn.Step}, which
+    relates $\letstmt{z}{(\letexpr{(x, y)}{a}{b})}{\brb{\kappa}{z}}$ and
+    $\letstmt{(x, y)}{a}{\letstmt{z}{b}{\brb{\kappa}{z}}}$ at any exit
+    $\kappa$.
 \end{itemize}
-Let \texttt{Valid} be the unchanged predicate
-\texttt{WithGuardedTablePacking.Valid}. For two typing derivations at the same
-input context and ordered exit list, it asserts equal denotations of those
-derivations in every model of a fixed class. The class consists of strong
-Elgot Freyd functors $J : V \to C$ between distributive categories with finite
-coproducts, with objects in \texttt{Type 1} and homs in \texttt{Type}, a
-central unit, an equality-induced shared tensor comparison, and region-typing
-coherence.\footnote{
-  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/Reflection/Defs.lean\#L29-L44}{Model class}.
-}
-For free codes with $\kappa:\texttt{Type}$ or $\kappa:\texttt{Type 1}$ and
-a primitive signature in \texttt{Type}, \texttt{FreeCode.eqv\_iff\_valid}
-and $\texttt{FreeCode.eqv\_iff\_valid}_1$ give, with no further premise,
-\begin{equation*}
-  \texttt{FreeCode.Eqv}\;\Gamma\;r\;s\;\ms{L}
-  \iff \texttt{Valid}\;h_r\;h_s
-\end{equation*}
-for every capture context $\Gamma$, ordered exit list $\ms{L}$ and pair of
-exact typings $h_r : \haslb{\Gamma}{r}{\ms{L}}$ and
-$h_s : \haslb{\Gamma}{s}{\ms{L}}$, including regions with arbitrarily
-nested \ms{where}-blocks. On the quotient \texttt{FreeCode.Class} of exactly
-typed regions, \texttt{ofRegion\_eq\_iff\_valid} and
-$\texttt{ofRegion\_eq\_iff\_valid}_1$ state the same equivalence. Soundness,
-\texttt{FreeCode.sound}, holds at every universe. Over free codes,
-\texttt{RegionTypingCoherent.\allowbreak freeCodes} shows that each model of the
-class gives one denotation to all typings of a region.\footnote{
-  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Thms.lean\#L31-L90}{Completeness, soundness and migration}
-  and \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Coherence/FreeCodes/Thms.lean\#L25-L38}{typing coherence over free codes}.
+The seed definitions are linked from the footnote.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/Defs.lean\#L20-L24}{Administrative returns},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/Defs.lean\#L24-L36}{table packing},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/Defs.lean\#L23-L45}{phase uniformity},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithBoundEntryEta/Defs.lean\#L31-L37}{once-bound $\eta$},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/Defs.lean\#L21-L32}{destructure return},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithPairReturns/Defs.lean\#L20-L24}{pair returns},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/WithPairReturns/WithBinaryLetBind/Defs.lean\#L6-L26}{binary-let bind},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/WithPairReturns/WithBinaryLetBind/WithSumSequencing/Defs.lean\#L24-L33}{sum sequencing}
+  and \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithCaseBind/Defs.lean\#L19-L24}{case bind}.
 }
 
-\texttt{FreeCode.eqv\_of\_paper} includes every \texttt{Paper.Eqv}
-derivation. The inclusion is strict. \texttt{FreeCode.\allowbreak Example.\allowbreak paper\_incomplete}
-uses the two-transfer witness for \eqref{eqn:cfg-entry-let} in the unary CFG
-$\eta$ presentation. Its two regions have equal free-code classes, and
-\texttt{Paper.Eqv} separates them.\footnote{
-  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/FreeCode/Example/Thms.lean\#L28-L42}{Legacy strictness}.
-}
-The result does not cover the written relation, the unchanged default
-\texttt{Paper.Eqv}, \texttt{WithEntryLet}, \texttt{WithBoundEntryEta} alone,
-or any other named closure. It also does not cover type algebras given by
-arbitrary \texttt{TypeFormers}. These may identify distinct product or
-coproduct codes. For the cardinal codes,
-\texttt{Cardinal.\allowbreak not\_forall\_regionTypingCoherent} gives a model with every
-instance and the shared tensor comparison required by \texttt{Valid} in which
-two typings of one region denote different arrows. There the denotation
-depends on the derivation. \texttt{Valid} excludes such models through its
-coherence premise. No statement is made for those algebras.\footnote{
-  \href{https://github.com/hiloopai/silmaril-lean/blob/b5bda3be5c87aa7e3d07e626dc6adc2f86cd3218/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Coherence/Cardinal/Thms.lean\#L49-L64}{Cardinal counterexample}.
+\paragraph{The checked model class.}
+Let $\mc{V}$ be the class of models quantified over by the unchanged
+predicate \texttt{WithGuardedTablePacking.Valid}. A model in $\mc{V}$
+consists of the following data.
+\begin{itemize}
+  \item A functor $J : V \to C$ between categories with objects in
+    \texttt{Type 1} and hom-sets in \texttt{Type}.
+  \item $V$ is a symmetric Cartesian monoidal category with finite
+    coproducts and a distributive tensor. $C$ is a symmetric premonoidal,
+    distributive premonoidal category with finite coproducts and an Elgot
+    iteration operator.
+  \item $J$ is a strong Elgot Freyd functor with a central unit. Each tensor
+    comparison $J E \otimes J X \cong J(E \otimes X)$ is the identity
+    induced by an equality of objects.
+  \item A type model $M$ of the codes $\tau$ in $V$ and an instruction
+    model of $\Phi$ over $J$ and $M$.
+  \item Region-typing coherence: the relational semantics
+    \texttt{RegionDenotes}, which relates an exact typing to the arrows
+    obtained from its derivations, is functional.
+\end{itemize}
+For $h_r : \haslb{\Gamma}{r}{\ms{L}}$ and $(J, M) \in \mc{V}$, write
+$\dnt{h_r}_{J,M} : J\dnt{\Gamma} \to J\dnt{\ms{L}}$ for
+\texttt{denoteRegion}~$J$~$M$~$h_r$. It is an arrow related to $h_r$ by
+\texttt{RegionDenotes}, and coherence makes it the only such
+arrow.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/Reflection/Defs.lean\#L29-L44}{Model class},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Defs.lean\#L234-L239}{region-typing coherence}
+  and \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Thms.lean\#L108-L125}{chosen denotation}.
 }
 \end{sloppypar}
+
+\begin{theorem}[name=Completeness (Regions)]
+  Let the type codes $\tau$ carry an arbitrary \texttt{TypeFormers}
+  instance, with $\tau : \texttt{Type}$ or $\tau : \texttt{Type 1}$, and let
+  $\Phi : \texttt{Type}$. For every capture context $\Gamma$, ordered exit
+  list $\ms{L}$, and exact typings $h_r : \haslb{\Gamma}{r}{\ms{L}}$ and
+  $h_s : \haslb{\Gamma}{s}{\ms{L}}$,
+  $$
+    \Gamma \vdash r \approx_{\ms{C}} s \rhd \ms{L}
+    \iff
+    \forall (J, M) \in \mc{V}.\;
+      \dnt{h_r}_{J,M} = \dnt{h_s}_{J,M}.
+  $$
+  There is no further premise. The regions may contain arbitrarily nested
+  \ms{where}-blocks. The left-to-right direction holds for $\tau$ and
+  $\Phi$ in every universe.
+  \label{thm:complete-reg}
+\end{theorem}
+\begin{proof}
+  \begin{sloppypar}
+  Checked in Lean as \texttt{Complete.\allowbreak eqv\_iff\_valid}
+  ($\tau, \Phi : \texttt{Type}$), $\texttt{Complete.eqv\_iff\_valid}_1$
+  ($\tau : \texttt{Type 1}$, $\Phi : \texttt{Type}$) and
+  \texttt{Complete.\allowbreak valid\_of\_eqv} (every universe). The quotient
+  \texttt{Complete.Class} of exactly typed regions restates the result as
+  \texttt{ofRegion\_\allowbreak eq\_iff\_valid} and
+  $\texttt{ofRegion\_eq\_iff\_valid}_1$.\footnote{
+    \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Complete/Thms.lean\#L47-L97}{Soundness and completeness},
+    \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/Model/Readback/Witness/Region/Thms.lean\#L90-L141}{readback, coherence and reflection at \texttt{Type 1}}
+    and \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/Model/Readback/Witness/Region/Small/Thms.lean\#L35-L40}{reflection at \texttt{Type}}.
+  }
+  The reflection direction instantiates the model class at the chosen term
+  model of $\approx_{\ms{C}}$, with objects lifted to \texttt{Type 1} when
+  $\tau : \texttt{Type}$. That model is region-typing coherent at arbitrary
+  type formers, and every exact witness of its relational semantics,
+  including nested CFGs, reads back to the class of its region.
+  The construction of $\ms{Th}(\Gamma, \ms{L})$ above and the argument in
+  Appendix~\ref{proof:written-complete-reg} are not proofs of this theorem.
+  \end{sloppypar}
+\end{proof}
+
+\begin{sloppypar}
+\paragraph{The legacy default relation.}
+\texttt{Paper.Eqv}, the default exact relation, is unchanged and is not
+redefined. So are the \texttt{FreeCode} modules and the \isotopessa{}
+aggregate, which does not import \texttt{Complete}. \texttt{Complete.\allowbreak eqv\_of\_paper}
+includes \texttt{Paper.Eqv} in $\approx_{\ms{C}}$, and
+\texttt{Complete.\allowbreak Example.\allowbreak paper\_lt\_complete} makes
+the inclusion strict. Its witness is the two-transfer pair for
+\eqref{eqn:cfg-entry-let} from the unary CFG $\eta$ presentation in
+Section~\ref{sec:equations}, over $\texttt{Ty}\;\ms{Empty}$ with
+$\Gamma = \ms{L} = (\mb{1})$. The two regions are related by
+$\approx_{\ms{C}}$ and have equal denotations in every model of $\mc{V}$,
+but \texttt{Paper.Eqv} separates them. Thus \texttt{Paper.Eqv} is not
+complete for $\mc{V}$, and Theorem~\ref{thm:complete-reg} is a statement
+about the strictly larger opt-in relation. The free-code facade
+\texttt{FreeCode.Eqv} is the instance $\tau = \texttt{Ty}\;\kappa$ of
+$\approx_{\ms{C}}$, by \texttt{Complete.freeCode\_eqv\_iff}.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Complete/Thms.lean\#L38-L45}{Inclusion},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Complete/Example/Thms.lean\#L57-L83}{strictness}
+  and \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Complete/Thms.lean\#L99-L108}{free-code instance}.
+}
+
+\paragraph{Typing coherence and type formers.}
+Region-typing coherence is a hypothesis on each model in $\mc{V}$. It is not
+a hypothesis on $\tau$. It removes models from the class over which
+validity quantifies, and places no condition on the type formers. For every
+\texttt{TypeFormers} instance, the chosen term model of $\approx_{\ms{C}}$
+satisfies it. With objects lifted to \texttt{Type 1} when
+$\tau : \texttt{Type}$, that model lies in $\mc{V}$ and witnesses reflection. Over
+free codes, \texttt{RegionTypingCoherent.\allowbreak freeCodes} shows that
+every model with the remaining structure is coherent. Over non-free codes
+some are not. In the cardinal codes, $4$ is both $2 \otimes 2$ and
+$1 \otimes 4$. \texttt{Cardinal.\allowbreak not\_forall\_regionTypingCoherent}
+gives a model with all the other structure of $\mc{V}$ in which two
+derivations of one region typing denote different arrows. That model lies
+outside $\mc{V}$, and Theorem~\ref{thm:complete-reg} makes no statement
+about it. The theorem still applies to the cardinal codes.
+\texttt{Complete.\allowbreak Example.\allowbreak ofRegion\_swap\_eq\_braid}
+derives that the returned swap, typed through $2 \otimes 2$, and the
+swapping destructure region, typed through $1 \otimes 4$, are related by
+$\approx_{\ms{C}}$.\footnote{
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Rewrite/Theory/Closure/Paper/WithAdministrativeReturns/WithGuardedTablePacking/WithPhaseUniformity/WithBoundEntryEta/WithInstructionFreeUniformity/WithInstructionFreeDestructure/Model/Readback/Witness/Region/Thms.lean\#L100-L128}{Chosen-model coherence},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Coherence/FreeCodes/Thms.lean\#L32-L37}{free-code coherence},
+  \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Categorical/Coherence/Cardinal/Thms.lean\#L50-L65}{cardinal counterexample}
+  and \href{https://github.com/hiloopai/silmaril-lean/blob/65e65e8d15f045d870f0cf38cfc19df898104930/Silmaril/SSA/Isotope/LambdaSSA/Complete/Example/Thms.lean\#L34-L51}{cardinal equation}.
+}
+
+\paragraph{Claims that remain unproved.}
+Theorem~\ref{thm:complete-reg} does not establish the following.
+\begin{itemize}
+  \item Completeness of the written region rules. No inclusion in either
+    direction between $\approx_{\ms{C}}$ and the written relation is
+    checked.
+  \item Completeness for the \isotopessa{} models of
+    Section~\ref{sec:densem}. The class $\mc{V}$ additionally requires
+    local smallness, a central unit, an equality-induced shared tensor
+    comparison and region-typing coherence. No equivalence between the two
+    classes, or between their interpretations of regions, is checked.
+  \item Initiality of $\ms{Th}(\cdot, \cdot)$, and the premise
+    $\ms{eff}(\Gamma) = \bot$ of the written statement, which has no
+    counterpart in the checked syntax.
+  \item Completeness of the default \texttt{Paper.Eqv}, which fails, or of
+    \texttt{WithEntryLet}, \texttt{WithBoundEntryEta} alone, or any other
+    named closure.
+\end{itemize}
+The written statement is recorded below. Results proved by appeal to it,
+namely the derivability claim for \ms{where}-fusion in
+Section~\ref{sec:equations} and the final step of the proof of the
+B\"ohm-Jacopini theorem in Appendix~\ref{proof:bohm-jacopini}, are
+conditional on it.
+\end{sloppypar}
+
+\begin{conjecture}[name=Completeness of the written region rules, restate=writtencompletenessregions]
+  With the full written region equations, including the arbitrary-arity CFG
+  $\eta$ of Figure~\ref{fig:ssa-where-rules}, we have that, for all pure
+  $\ms{eff}(\Gamma) = \bot$,
+  $$
+    \lbeq{\Gamma}{r}{r'}{\ms{L}}
+    \iff \dnt{\haslb{\Gamma}{r}{\ms{L}}}_{\ms{Th}(\cdot, \cdot)}
+        = \dnt{\haslb{\Gamma}{r'}{\ms{L}}}_{\ms{Th}(\cdot, \cdot)}
+  $$
+  In particular, $\ms{Th}(\cdot, \cdot)$ would be the initial \isotopessa{}
+  model.
+  \label{thm:written-complete-reg}
+\end{conjecture}
+This is the statement given as the Regions completeness theorem in earlier
+versions of this paper.
+Appendix~\ref{proof:written-complete-reg} retains its historical argument.
+That argument cites the legacy \texttt{debruijn-ssa} mechanization, which
+works with that development's own region quotient. That quotient is not
+compared here with the written rules, with $\approx_{\ms{C}}$, or with
+$\mc{V}$.
 
 \section{Concrete Models}
 
@@ -7291,7 +7439,9 @@ We may now state our desired result as follows:
       ; \alpha^+_{\mb{0} + \dnt{\ms{L}}}
       \end{aligned}
     \end{equation}
-    It hence suffices by completeness (Theorem~\ref{thm:complete-reg}) to show that
+    It hence suffices by completeness of the written rules
+    (Conjecture~\ref{thm:written-complete-reg}, which remains unproved; this
+    step is conditional on it) to show that
     \begin{equation}
       \begin{aligned}
         & \dnt{\haslb{\Gamma}{\ms{seq}(
@@ -9736,11 +9886,18 @@ We may now state our desired result as follows:
   is the identity.
 \end{proof}
 
-\completenessregions*
+\writtencompletenessregions*
 
-\label{proof:complete-reg}
+\label{proof:written-complete-reg}
 
-\begin{proof}
+\begin{proof}[Historical argument]
+  This argument is retained from earlier versions of this paper. It is not a
+  proof of Theorem~\ref{thm:complete-reg}, and it does not establish
+  Conjecture~\ref{thm:written-complete-reg}: the files it cites belong to the
+  legacy \texttt{debruijn-ssa} mechanization, whose region quotient is not
+  compared here with the written rules.
+
+
   We begin by showing $\ms{Th}(\Gamma, \ms{L})$ is an \isotopessa{} region model by validating all
   the equations for a distributive Elgot category. These are formalized as follows:
   \begin{itemize}
